@@ -143,4 +143,5 @@ Indian Astronomical Ephemeris. Reference positions: NASA/JPL Horizons.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Copyright 2026 Navin Kumar Patro.

@@ -7,8 +7,9 @@ name = "drigganita"
 version = "0.1.0"
 description = "A Vedic (sidereal) ephemeris verified against NASA JPL Horizons — pure Python, zero dependencies."
 readme = "README.md"
+authors = [{ name = "Navin Kumar Patro" }]
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 keywords = [
     "ephemeris",
     "vedic",
@@ -25,7 +26,7 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
