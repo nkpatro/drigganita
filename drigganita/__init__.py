@@ -22,6 +22,10 @@ Quick start::
     tropical = apparent_longitude(jd, "moon")         # true equinox of date
     sidereal = (tropical - lahiri_true(jd)) % 360.0   # Lahiri sidereal
 
+Ayanāṁśa systems: ``lahiri`` (the default, and the Government of India
+standard) and ``raman``, each computed from its own published anchor —
+``ayanamsa_true(jd, "raman")``. ``systems()`` lists them.
+
 Bodies: ``"sun"``, ``"moon"``, ``"mercury"``, ``"venus"``, ``"mars"``,
 ``"jupiter"``, ``"saturn"``, ``"mean_node"`` (Rahu; Ketu is by definition
 Rahu + 180°, which is why it is never computed).
@@ -31,6 +35,12 @@ from drigganita.ascendant import (
     apparent_sidereal_time,
     mean_sidereal_time,
     tropical_ascendant,
+)
+from drigganita.ayanamsa import (
+    SYSTEMS,
+    ayanamsa_mean,
+    ayanamsa_true,
+    systems,
 )
 from drigganita.deltat import delta_t_seconds
 from drigganita.julian_day import julian_day, julian_day_ymd
@@ -44,7 +54,10 @@ from drigganita.positions import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "SYSTEMS",
     "__version__",
+    "ayanamsa_mean",
+    "ayanamsa_true",
     "apparent_longitude",
     "apparent_longitude_and_speed",
     "apparent_sidereal_time",
@@ -57,5 +70,6 @@ __all__ = [
     "mean_sidereal_time",
     "nutation",
     "tropical_ascendant",
+    "systems",
     "true_obliquity",
 ]

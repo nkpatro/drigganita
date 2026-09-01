@@ -14,6 +14,8 @@ from datetime import datetime
 import pytest
 
 from drigganita import (
+    ayanamsa_mean,
+    ayanamsa_true,
     delta_t_seconds,
     julian_day,
     lahiri_mean,
@@ -109,6 +111,68 @@ class TestLahiri:
             jd = julian_day(datetime(2010, month, 15))
             gap = abs(lahiri_true(jd) - lahiri_mean(jd)) * 3600.0
             assert 0.1 < gap < 20.0
+
+
+class TestRaman:
+    """Raman's own published constant, and the registry around it."""
+
+    def test_the_anchor_is_the_published_constant(self):
+        # B. V. Raman's 21 deg 00' 50" at 1900 January 1.0 — stated for the
+        # MEAN equinox, unlike Lahiri's true-frame CRC anchor. Reading it in
+        # the wrong frame costs that date's nutation, ~18 arcsec.
+        assert ayanamsa_mean(2415020.5, "raman") == pytest.approx(
+            21.0 + 50.0 / 3600.0, abs=0.01 / 3600.0
+        )
+
+    def test_it_is_about_1_4_degrees_below_lahiri(self):
+        # A published relationship, and era-invariant because the two share
+        # a precession model: Raman runs ~1.446 deg behind Lahiri.
+        for jd in (2432596.65, 2448057.71, 2460569.00):
+            gap = ayanamsa_mean(jd, "lahiri") - ayanamsa_mean(jd, "raman")
+            assert gap == pytest.approx(1.4463, abs=0.002)
+
+    def test_it_is_anchored_at_1900_not_at_a_zero_year(self):
+        # The popular "Raman is zero in 397 CE" restatement, accumulated
+        # through the same precession model, misses the real system by
+        # ~350 arcsec. Pinning the declared epoch is what stops a later
+        # "simplification" to the rounded version: a zero-year anchor would
+        # sit near JD 1867000, not 1900's 2415020.5.
+        from drigganita.ayanamsa import get
+
+        entry = get("raman")
+        assert entry.epoch_jd == 2415020.5
+        assert entry.anchor_is_true is False  # stated for the MEAN equinox
+
+    def test_true_and_mean_differ_by_nutation(self):
+        for jd in (2432596.65, 2448057.71):
+            gap = abs(
+                ayanamsa_true(jd, "raman") - ayanamsa_mean(jd, "raman")
+            ) * 3600.0
+            assert 0.1 < gap < 20.0
+
+
+class TestTheRegistry:
+    def test_lahiri_is_the_default_system(self):
+        from drigganita import lahiri_true
+
+        assert ayanamsa_true(2448057.71) == lahiri_true(2448057.71)
+
+    def test_registered_systems_are_listed(self):
+        from drigganita import systems
+
+        assert "lahiri" in systems() and "raman" in systems()
+
+    def test_every_system_records_where_its_constant_came_from(self):
+        # A constant nobody can trace is a constant nobody can audit.
+        from drigganita import SYSTEMS
+
+        for entry in SYSTEMS:
+            assert len(entry.source) > 40, entry.key
+            assert entry.name and entry.epoch_jd > 2000000.0
+
+    def test_an_unknown_system_names_what_exists(self):
+        with pytest.raises(KeyError, match="lahiri"):
+            ayanamsa_true(2448057.71, "krishnamurti")
 
 
 class TestAscendant:

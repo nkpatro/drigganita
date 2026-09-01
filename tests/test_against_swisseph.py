@@ -18,6 +18,8 @@ import pytest
 swe = pytest.importorskip("swisseph")
 
 from drigganita import (  # noqa: E402
+    ayanamsa_mean,
+    ayanamsa_true,
     julian_day,
     lahiri_mean,
     lahiri_true,
@@ -75,6 +77,16 @@ def test_lahiri_within_bounds(corpus_jds):
         _, swiss_true = swe.get_ayanamsa_ex_ut(jd, swe.FLG_MOSEPH)
         assert abs(lahiri_true(jd) - swiss_true) * 3600 < 0.5
         assert abs(lahiri_mean(jd) - swe.get_ayanamsa_ut(jd)) * 3600 < 0.5
+
+
+def test_raman_within_bounds(corpus_jds):
+    # Derived from Raman's own published 1900 constant, never calibrated
+    # against this library — measured worst 1.1 arcsec, bounded at 2.
+    swe.set_sid_mode(swe.SIDM_RAMAN, 0, 0)
+    for jd in corpus_jds[::5]:
+        _, swiss_true = swe.get_ayanamsa_ex_ut(jd, swe.FLG_MOSEPH)
+        assert abs(ayanamsa_true(jd, "raman") - swiss_true) * 3600 < 2.0
+        assert abs(ayanamsa_mean(jd, "raman") - swe.get_ayanamsa_ut(jd)) * 3600 < 2.0
 
 
 def test_ascendant_within_bounds(corpus_jds):
