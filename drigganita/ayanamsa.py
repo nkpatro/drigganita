@@ -16,12 +16,35 @@ same three systems:
 
     definition used                  disagreement
     Raman from "zero at 397 CE"       349.7 arcsec
-    Krishnamurti from "zero at 291"    84.2 arcsec
     Raman from 21°00′50″ at 1900.0      1.084 arcsec
 
 A pada is 12000 arcsec, so 350″ is 3 % of one — small, but ten times larger
 than anything else in this library and entirely avoidable. The epoch
 constants are therefore what this module implements.
+
+── "KRISHNAMURTI" NAMES AT LEAST THREE DIFFERENT SYSTEMS ───────────────────
+
+This one cost a wrong answer before it cost a right one, so it is written
+down. Values circulating for the KP ayanāṁśa at 1900 January 1.0, and the
+zero epoch each implies under the precession below:
+
+    22°21′49″   →  292.7 CE    "KRISHNAMURTI" in one widely used library
+    22°22′16″   →  292.1 CE    published as **New KP**
+    22°22′58″   →  291.3 CE    published as **KP-Old** — what this module has
+    22°23′02″   →  291.2 CE    that library's KRISHNAMURTI_VP291 mode
+    22°27′      →  286.5 CE    "KP straight-line", a constant-rate restatement
+
+Five arcminutes apart, end to end. **Do not identify a variant by the name a
+library gives its mode.** The mode called plainly "KRISHNAMURTI" there is
+*not* KP-Old; it sits nearest New KP. The mode that matches KP-Old is the one
+named for the 291 CE vernal point, and the agreement is 3.7″.
+
+That is also the corroboration for the constant this module ships: the
+published KP-Old figure and an independently derived implementation, arrived
+at separately, imply the same zero epoch to a tenth of a year. The remaining
+~15″ between "zero at 291 CE" computed here and the tabulated 1900 value is
+Newcomb's precession against IAU 1976 over sixteen centuries — which is why
+the anchor is the tabulated value and not the zero year.
 
 ── THE FRAME OF AN ANCHOR IS PART OF THE ANCHOR ────────────────────────────
 
@@ -79,8 +102,11 @@ class System(NamedTuple):
 
 #: 1956 March 21.0 — the Indian Calendar Reform Committee epoch.
 _LAHIRI_EPOCH_JD = 2435553.5
-#: 1900 January 1.0.
+#: 1900 January 1.0. Shared by Raman and Krishnamurti, which is a coincidence
+#: of astronomical bookkeeping rather than a relationship between them: 1900.0
+#: is where early-twentieth-century tables were computed.
 _RAMAN_EPOCH_JD = 2415020.5
+_KRISHNAMURTI_EPOCH_JD = 2415020.5
 
 SYSTEMS: Tuple[System, ...] = (
     System(
@@ -104,6 +130,22 @@ SYSTEMS: Tuple[System, ...] = (
         source=(
             "B. V. Raman's ayanāṁśa, 21°00′50″ at 1900 January 1.0, as "
             "given throughout his published works"
+        ),
+    ),
+    System(
+        key="krishnamurti",
+        name="Krishnamurti (KP-Old)",
+        epoch_jd=_KRISHNAMURTI_EPOCH_JD,
+        anchor=22.0 + 22.0 / 60.0 + 58.0 / 3600.0,
+        anchor_is_true=False,
+        source=(
+            "K. S. Krishnamurti's ayanāṁśa, KP-OLD variant: 22°22′58″ at "
+            "1900 January 1.0, tabulated from KP's stated zero epoch of "
+            "291 CE propagated with Newcomb's precession. Corroborated "
+            "rather than taken on trust — this anchor implies a zero epoch "
+            "of 291.3 CE under the IAU 1976 precession used here, and an "
+            "independently derived implementation anchored on the same "
+            "stated epoch agrees to 3.7″."
         ),
     ),
 )
@@ -172,7 +214,7 @@ def ayanamsa_true(jd_ut: float, system: str = "lahiri") -> float:
     """The TRUE ayanāṁśa in degrees — what sidereal derivation subtracts.
 
     Mean plus the nutation in longitude of the date, matching the frame
-    :func:`drigganita.apparent_longitude` returns.
+    :func:`services.astro.positions.apparent_longitude` returns.
     """
     jd_tt = jd_ut + delta_t_seconds(jd_ut) / 86400.0
     return ayanamsa_mean(jd_ut, system) + nutation(jd_tt)[0]

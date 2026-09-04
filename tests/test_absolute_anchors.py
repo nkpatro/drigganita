@@ -171,8 +171,11 @@ class TestTheRegistry:
             assert entry.name and entry.epoch_jd > 2000000.0
 
     def test_an_unknown_system_names_what_exists(self):
+        # NOT "krishnamurti": that was the example until it was registered,
+        # at which point this test would have kept passing while asserting
+        # nothing at all. A key nobody plans to ship keeps it honest.
         with pytest.raises(KeyError, match="lahiri"):
-            ayanamsa_true(2448057.71, "krishnamurti")
+            ayanamsa_true(2448057.71, "no_such_tradition")
 
 
 class TestAscendant:

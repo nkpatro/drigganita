@@ -114,7 +114,7 @@ which is what lets one ephemeris pass serve every tradition at once:
 ```python
 from drigganita import ayanamsa_true, systems
 
-systems()                              # ('lahiri', 'raman')
+systems()                              # ('lahiri', 'raman', 'krishnamurti')
 ayanamsa_true(jd)                      # Lahiri, the default
 ayanamsa_true(jd, "raman")             # 1.446° behind Lahiri
 ```
@@ -123,6 +123,7 @@ ayanamsa_true(jd, "raman")             # 1.446° behind Lahiri
 |---|---|---|---|
 | `lahiri` | 23°15′00.658″ at 1956-03-21.0 | true | N. C. Lahiri's refinement of the Indian Calendar Reform Committee value, as carried by the Indian Astronomical Ephemeris |
 | `raman` | 21°00′50″ at 1900-01-01.0 | mean | B. V. Raman's published works |
+| `krishnamurti` | 22°22′58″ at 1900-01-01.0 | mean | K. S. Krishnamurti, **KP-Old** variant, tabulated from KP's stated 291 CE zero epoch |
 
 Every system is computed **from its own published anchor plus accumulated
 precession** — never calibrated against another implementation. Two details
@@ -133,8 +134,13 @@ that are easy to get wrong and are pinned by tests:
   the other frame costs that date's nutation — up to 17″.
 * **"Zero-year" restatements are not the definitions.** The popular
   shorthands ("Lahiri is zero in 285 CE", "Raman in 397 CE") are rounded,
-  and implementing them misses the real systems by 350″ for Raman and 84″
-  for Krishnamurti. The epoch constants are what this library uses.
+  and implementing Raman that way misses it by 350″. The epoch constants
+  are what this library uses.
+* **A name is not a variant.** "Krishnamurti" denotes at least three systems
+  spanning five arcminutes; this library ships **KP-Old**, and the mode
+  another library calls plainly `KRISHNAMURTI` is *not* it. See the module
+  docstring, which tabulates all five circulating values and the zero epoch
+  each implies.
 
 Adding a system is one entry in `drigganita/ayanamsa.py` — once its
 published constant can be cited. `SYSTEMS` carries that citation for each.
